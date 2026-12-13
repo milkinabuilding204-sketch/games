@@ -186,7 +186,8 @@ function render(){
   list.classList.toggle('lv', view==='list');
   if(view==='dups') return renderDups();
   if(view==='tools') return renderTools();
-  let arr = db.items;
+  const full = sorted(db.items); const pos = new Map(full.map((g,i)=>[g.id,i+1]));
+  let arr = full;
   const addBtn = `<button id="addBtn">+ Добавить «${esc(raw.length>30?raw.slice(0,30)+'…':raw)}»</button>`;
   if(nq){
     arr = arr.filter(g=>norm(g.t).includes(nq));
@@ -203,13 +204,12 @@ function render(){
     status.innerHTML = `<span class="none">Всего игр: ${db.items.length}</span>` + (backupDue()?'<button id="bkDue">💾 Пора сделать копию</button>':'');
     if($('bkDue')) $('bkDue').onclick=toObsidian;
   }
-  arr = sorted(arr);
   if(!arr.length){ list.innerHTML='<div class="empty">Ничего не найдено</div>'; return; }
   let h='', last=null;
   const showSec = !nq && (sort==='az'||sort==='za');
   arr.forEach((g,i)=>{
     if(showSec){ const L=letter(g.t); if(L!==last){ h+=`<div class="sec" id="L_${L}">${L}</div>`; last=L; } }
-    h+=rowHTML(g,nq,i+1);
+    h+=rowHTML(g,nq,pos.get(g.id));
   });
   list.innerHTML=h;
   if(showSec) buildRail();
