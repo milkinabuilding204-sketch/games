@@ -25,6 +25,8 @@ header{position:sticky;top:0;z-index:5;background:rgba(17,18,20,.96);backdrop-fi
 #clr{border:0;background:var(--card);color:var(--mut);border-radius:12px;padding:0 14px;font-size:18px}
 #status{margin-bottom:8px;font-size:14px;min-height:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #status .found{color:var(--ok)} #status .none{color:var(--mut)}
+#bkDue{border:0;background:#2a2d33;color:var(--acc);font-weight:600;border-radius:10px;padding:6px 11px;font-size:14px}
+.panel input.cfg{width:100%;background:#111214;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;margin:4px 0 8px}
 #addBtn{border:0;background:var(--acc);color:#000;font-weight:600;border-radius:10px;padding:7px 12px;font-size:15px;display:none}
 .row2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .row2::-webkit-scrollbar{display:none}
@@ -195,7 +197,8 @@ function render(){
     }
     const b=$('addBtn'); if(b){ b.style.display='inline-block'; b.onclick=()=>add(raw); }
   } else {
-    status.innerHTML = `<span class="none">Всего игр: ${db.items.length}</span>`;
+    status.innerHTML = `<span class="none">Всего игр: ${db.items.length}</span>` + (backupDue()?'<button id="bkDue">💾 Пора сделать копию</button>':'');
+    if($('bkDue')) $('bkDue').onclick=toObsidian;
   }
   arr = sorted(arr);
   if(!arr.length){ list.innerHTML='<div class="empty">Ничего не найдено</div>'; return; }
@@ -250,6 +253,11 @@ function renderTools(){
   <p style="margin-top:18px"><b>Импорт.</b> Вставь названия, по одному на строку (нумерация вида «12.» убирается сама). Те, что уже есть, пропускаются.</p>
   <textarea id="imTa" placeholder="Названия…"></textarea>
   <button id="imGo">Добавить из текста</button>
+  <p><b>Копия в Obsidian.</b> Одна кнопка: полная копия уходит в буфер, открывается Obsidian и сохраняет её в заметку (старая копия перезаписывается). ${bkInfo()}</p>
+  <button id="obGo" style="background:var(--acc);color:#000;font-weight:600">Копия в Obsidian</button>
+  <p style="margin-top:10px">Хранилище Obsidian</p><input class="cfg" id="obVault" value="${esc(cfg.vault)}">
+  <p>Заметка (путь внутри хранилища)</p><input class="cfg" id="obFile" value="${esc(cfg.file)}">
+  <p>Напоминать о копии через, дней (0 - не напоминать)</p><input class="cfg" id="obDays" inputmode="numeric" value="${cfg.days}">
   <p style="margin-top:18px"><b>Полная копия.</b> Список вместе с датами и твоими правками в карточках. Сохрани текст в заметку или файл, а вставь обратно - всё восстановится как было.</p>
   <button id="bkCopy">Скопировать полную копию</button>
   <button id="bkLoad">Восстановить из полной копии</button>
@@ -258,10 +266,13 @@ function renderTools(){
   const text=db.items.slice().sort((a,b)=>a.id-b.id).map(g=>g.t).join('\n');
   $('exTa').value=text;
   $('exCopy').onclick=()=>copy(text,'Список скопирован');
-  $('bkCopy').onclick=()=>copy(JSON.stringify(db),'Полная копия скопирована');
+  $('bkCopy').onclick=()=>copy(backupText(),'Полная копия скопирована');
+  $('obGo').onclick=toObsidian;
+  const saveCfg=()=>{ cfg.vault=$('obVault').value.trim()||'My Gems Saves'; cfg.file=$('obFile').value.trim()||'Список игр'; cfg.days=Math.max(0,parseInt($('obDays').value)||0); saveCfgLS(); };
+  ['obVault','obFile','obDays'].forEach(i=>$(i).onchange=saveCfg);
   $('bkLoad').onclick=()=>{
-    const v=prompt('Вставь полную копию'); if(!v) return;
-    try{ const d=JSON.parse(v); if(!Array.isArray(d.items)) throw 0;
+    const v=prompt('Вставь полную копию (можно весь текст заметки из Obsidian)'); if(!v) return;
+    try{ const d=parseBackup(v); if(!Array.isArray(d.items)) throw 0;
       if(confirm('Заменить текущий список ('+db.items.length+') копией ('+d.items.length+')?')){ db=d; save(); toast('Восстановлено'); render(); }
     }catch(e){ toast('Это не похоже на полную копию'); }
   };
@@ -271,6 +282,47 @@ function renderTools(){
     for(const t of lines){ const k=norm(t); if(!k||have.has(k)) continue; have.add(k); db.items.push({id:db.next++,t,d:Date.now()}); n++; }
     save(); toast(`Добавлено: ${n}, пропущено: ${lines.length-n}`); renderTools();
   };
+}
+// ---- резервная копия в Obsidian ----
+const CFG_KEY='gamesBackupCfg_v1';
+let cfg={vault:'My Gems Saves', file:'Список игр', days:14, last:0};
+try{ Object.assign(cfg, JSON.parse(localStorage.getItem(CFG_KEY))||{}); }catch(e){}
+function saveCfgLS(){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(e){} }
+if(!cfg.last){ cfg.last=Date.now(); saveCfgLS(); }   // отсчёт напоминания - с первого запуска
+function backupDue(){ return cfg.days>0 && Date.now()-cfg.last > cfg.days*864e5; }
+function bkInfo(){ return cfg.lastOk ? 'Последняя копия: '+new Date(cfg.lastOk).toLocaleString('ru-RU',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+'.' : 'Копий ещё не было.'; }
+function backupText(){
+  const now=new Date();
+  const list=db.items.slice().sort((a,b)=>a.id-b.id).map((g,i)=>(i+1)+'. '+g.t).join('\n');
+  return '# Список игр - резервная копия\n\n'
+    + 'Сохранено: '+now.toLocaleString('ru-RU')+'  \nИгр: '+db.items.length+'\n\n'
+    + 'Восстановление: скопируй весь текст этой заметки, затем в приложении «Экспорт / импорт» → «Восстановить из полной копии».\n\n'
+    + '## Данные для восстановления\n\n```json\n'+JSON.stringify(db)+'\n```\n\n'
+    + '## Список\n\n'+list+'\n';
+}
+function parseBackup(v){
+  const m=v.match(/```json\s*([\s\S]*?)```/);
+  if(m) return JSON.parse(m[1]);
+  const a=v.indexOf('{'), b=v.lastIndexOf('}');
+  return JSON.parse(a>=0&&b>a ? v.slice(a,b+1) : v);
+}
+function copySync(text){
+  const ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly','');
+  ta.style.position='fixed'; ta.style.top='-1000px'; document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, text.length);
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.remove(); return ok;
+}
+function toObsidian(){
+  const text=backupText();
+  const go=()=>{
+    cfg.last=cfg.lastOk=Date.now(); saveCfgLS();
+    const url='obsidian://new?vault='+encodeURIComponent(cfg.vault)+'&file='+encodeURIComponent(cfg.file)+'&clipboard=true&overwrite=true';
+    toast('Копия в буфере, открываю Obsidian…');
+    setTimeout(()=>{ location.href=url; },250);
+    setTimeout(()=>{ if(view==='list') render(); else if(view==='tools') renderTools(); },800);
+  };
+  if(copySync(text)) return go();
+  (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(go,()=>toast('Не удалось скопировать в буфер'));
 }
 function copy(text,msg){
   (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast(msg),()=>{
