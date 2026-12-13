@@ -15,7 +15,7 @@
 :root{--bg:#111214;--card:#1b1d21;--line:#2a2d33;--txt:#e8e8ea;--mut:#8b8f98;--acc:#ff9f0a;--ok:#30d158;--bad:#ff453a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt);font:16px -apple-system,system-ui,sans-serif}
-header{position:sticky;top:0;z-index:5;background:rgba(17,18,20,.96);backdrop-filter:blur(10px);padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:rgba(17,18,20,.96);backdrop-filter:blur(10px);padding:calc(26px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line)}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:rgba(17,18,20,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 #bar.kb{padding-bottom:8px}
 .row1{display:flex;gap:8px}
@@ -30,7 +30,8 @@ header{position:sticky;top:0;z-index:5;background:rgba(17,18,20,.96);backdrop-fi
 .row2::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:6px 11px;font-size:14px}
 .chip.on{background:var(--acc);color:#000;border-color:var(--acc)}
-main{padding:0 28px calc(var(--bh,120px) + 20px) 0}
+main{padding:0 28px var(--bh,120px) 0}
+main.lv::after{content:'new gems soon';display:flex;align-items:center;justify-content:center;height:34vh;color:var(--txt);opacity:.18;font-size:22px;font-weight:600;letter-spacing:.12em;text-transform:lowercase;margin-right:-28px}
 .it{display:flex;align-items:baseline;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line)}
 .it .n{color:var(--mut);font-size:12px;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
 .it .t{flex:1;word-break:break-word}
@@ -177,6 +178,7 @@ function render(){
   const raw=q.value.trim(), nq=norm(raw);
   document.querySelectorAll('#modes .chip').forEach(b=>b.classList.toggle('on', b.dataset.s ? (view==='list'&&b.dataset.s===sort) : b.dataset.v===view));
   $('rail').style.display = (view==='list' && !nq && (sort==='az'||sort==='za')) ? 'flex':'none';
+  list.classList.toggle('lv', view==='list');
   if(view==='dups') return renderDups();
   if(view==='tools') return renderTools();
   let arr = db.items;
