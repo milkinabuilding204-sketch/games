@@ -262,6 +262,7 @@ $('toEnd').onclick=()=>window.scrollTo(0,document.documentElement.scrollHeight);
 function setHH(){ document.documentElement.style.setProperty('--hh',$('hdr').offsetHeight+'px'); }
 new ResizeObserver(setHH).observe($('hdr'));
 load(); render(); setHH();
+if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
 </html>
