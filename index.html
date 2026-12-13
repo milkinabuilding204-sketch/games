@@ -14,9 +14,10 @@
 <style>
 :root{--bg:#111214;--card:#1b1d21;--line:#2a2d33;--txt:#e8e8ea;--mut:#8b8f98;--acc:#ff9f0a;--ok:#30d158;--bad:#ff453a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--txt);font:16px -apple-system,system-ui,sans-serif}
-header{position:sticky;top:0;z-index:5;background:rgba(17,18,20,.96);backdrop-filter:blur(10px);padding:calc(26px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line)}
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:rgba(17,18,20,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px -apple-system,system-ui,sans-serif;height:100%;overflow:hidden;overscroll-behavior:none}
+#app{position:fixed;left:0;right:0;top:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
+header{position:relative;flex:none;z-index:5;background:rgba(17,18,20,.96);backdrop-filter:blur(10px);padding:calc(26px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line)}
+#bar{position:relative;flex:none;z-index:8;background:rgba(17,18,20,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 #bar.kb{padding-bottom:8px}
 .row1{display:flex;gap:8px}
 #q{flex:1;font-size:17px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);outline:none}
@@ -32,14 +33,14 @@ header{position:sticky;top:0;z-index:5;background:rgba(17,18,20,.96);backdrop-fi
 .row2::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:6px 11px;font-size:14px}
 .chip.on{background:var(--acc);color:#000;border-color:var(--acc)}
-main{padding:0 28px var(--bh,120px) 0}
+main{position:relative;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 28px 0 0}
 main.lv::after{content:'new gems soon';display:flex;align-items:center;justify-content:center;height:34vh;color:var(--txt);opacity:.18;font-size:22px;font-weight:600;letter-spacing:.12em;text-transform:lowercase;margin-right:-28px}
 .it{display:flex;align-items:baseline;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line)}
 .it .n{color:var(--mut);font-size:12px;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
 .it .t{flex:1;word-break:break-word}
 .it .d{color:var(--mut);font-size:12px;white-space:nowrap}
 .it mark{background:rgba(255,159,10,.3);color:inherit;border-radius:3px}
-.sec{position:sticky;top:var(--hh,120px);background:#202227;color:var(--acc);font-weight:700;font-size:13px;padding:3px 12px}
+.sec{position:sticky;top:0;z-index:1;background:#202227;color:var(--acc);font-weight:700;font-size:13px;padding:3px 12px}
 .grp{border:1px solid var(--line);border-radius:12px;margin:10px 12px;overflow:hidden}
 #rail{position:fixed;right:0;top:var(--hh,60px);bottom:calc(var(--bh,120px) + 10px);width:26px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;font-size:10px;font-weight:600;color:var(--acc);z-index:6;touch-action:none;user-select:none;-webkit-user-select:none}
 #rail span{padding:0 4px}
@@ -93,10 +94,11 @@ main.lv::after{content:'new gems soon';display:flex;align-items:center;justify-c
 #card .poster{cursor:zoom-in}
 .it .t{cursor:pointer}
 .it .ic{width:6px;height:6px;border-radius:50%;background:var(--acc);flex:none;align-self:center;opacity:.8}
-#toast{position:fixed;left:50%;bottom:calc(var(--bh,120px) + 14px);transform:translateX(-50%);background:#2a2d33;padding:9px 14px;border-radius:10px;font-size:14px;display:none;z-index:30;max-width:90%}
+#toast{position:fixed;left:50%;top:calc(var(--vt,0px) + var(--hh,60px) + 10px);transform:translateX(-50%);background:#2a2d33;padding:9px 14px;border-radius:10px;font-size:14px;display:none;z-index:30;max-width:90%}
 </style>
 </head>
 <body>
+<div id="app">
 <header id="hdr">
   <div class="row2" id="modes">
     <button class="chip on" data-s="old">Старые сверху</button>
@@ -112,10 +114,11 @@ main.lv::after{content:'new gems soon';display:flex;align-items:center;justify-c
   <div class="fabs"><button class="fab" id="toTop">↑</button><button class="fab" id="toEnd">↓</button></div>
   <div id="status"></div>
   <div class="row1">
-    <input id="q" type="search" placeholder="Найти или добавить игру…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+    <input id="q" type="search" placeholder="Найти или добавить игру…" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
     <button id="clr" aria-label="Очистить">✕</button>
     <button id="plus" aria-label="Добавить">+</button>
   </div>
+</div>
 </div>
 <div id="rail"></div>
 <div id="bubble"></div>
@@ -220,7 +223,7 @@ function railPick(e){
   const spans=[...$('rail').children]; if(!spans.length) return;
   let i=Math.floor((t.clientY-r.top)/r.height*spans.length); i=Math.max(0,Math.min(spans.length-1,i));
   const L=spans[i].textContent, el=document.getElementById('L_'+L);
-  if(el){ window.scrollTo(0, el.offsetTop - $('hdr').offsetHeight); }
+  if(el){ list.scrollTop = el.offsetTop; }
   const b=$('bubble'); b.textContent=L; b.style.display='flex';
   clearTimeout(railPick.t); railPick.t=setTimeout(()=>b.style.display='none',600);
 }
@@ -228,8 +231,9 @@ $('rail').addEventListener('touchstart',e=>{e.preventDefault();railPick(e)},{pas
 $('rail').addEventListener('touchmove',e=>{e.preventDefault();railPick(e)},{passive:false});
 $('rail').addEventListener('mousedown',railPick);
 
+function capWords(t){ return t.replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toLocaleUpperCase('ru')); }
 function add(t){
-  t=t.trim(); if(!t) return;
+  t=capWords(t.trim().replace(/\s+/g,' ')); if(!t) return;
   const dup=db.items.find(g=>norm(g.t)===norm(t));
   if(dup){ toast('Уже есть: '+dup.t); return; }
   const g={id:db.next++, t, d:Date.now()};
@@ -279,7 +283,7 @@ function renderTools(){
   $('imGo').onclick=()=>{
     const lines=$('imTa').value.split('\n').map(s=>s.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);
     const have=new Set(db.items.map(g=>norm(g.t))); let n=0;
-    for(const t of lines){ const k=norm(t); if(!k||have.has(k)) continue; have.add(k); db.items.push({id:db.next++,t,d:Date.now()}); n++; }
+    for(const t0 of lines){ const t=capWords(t0.replace(/\s+/g,' ')); const k=norm(t); if(!k||have.has(k)) continue; have.add(k); db.items.push({id:db.next++,t,d:Date.now()}); n++; }
     save(); toast(`Добавлено: ${n}, пропущено: ${lines.length-n}`); renderTools();
   };
 }
@@ -475,7 +479,7 @@ function goBack(){
 }
 function toast(m){ const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>t.style.display='none',2000); }
 
-let tm; q.addEventListener('input',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(view!=='list'){view='list';} render(); window.scrollTo(0,0); },120); });
+let tm; q.addEventListener('input',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(view!=='list'){view='list';} render(); list.scrollTop=0; },120); });
 q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); tryAdd(); } });
 function tryAdd(){
   const raw=q.value.trim();
@@ -488,17 +492,25 @@ $('plus').onclick=tryAdd;
 $('clr').onclick=()=>{ q.value=''; render(); q.focus(); };
 $('modes').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return;
   if(b.dataset.s){ sort=b.dataset.s; view='list'; } else view = (view===b.dataset.v?'list':b.dataset.v);
-  render(); window.scrollTo(0,0); };
-$('toTop').onclick=()=>window.scrollTo(0,0);
-$('toEnd').onclick=()=>window.scrollTo(0,document.documentElement.scrollHeight);
+  render(); list.scrollTop=0; };
+$('toTop').onclick=()=>{ list.scrollTop=0; };
+$('toEnd').onclick=()=>{ list.scrollTop=list.scrollHeight; };
 function setHH(){ const r=document.documentElement.style; r.setProperty('--hh',$('hdr').offsetHeight+'px'); r.setProperty('--bh',$('bar').offsetHeight+'px'); }
 new ResizeObserver(setHH).observe($('hdr')); new ResizeObserver(setHH).observe($('bar'));
 // держать нижнюю панель над клавиатурой
 if(window.visualViewport){
   const vv=window.visualViewport;
-  const fix=()=>{ const off=Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-    $('bar').style.transform = off>1 ? `translateY(${-off}px)` : ''; $('bar').classList.toggle('kb', off>60); };
-  vv.addEventListener('resize',fix); vv.addEventListener('scroll',fix);
+  const A=$('app');
+  const fix=()=>{
+    A.style.top=vv.offsetTop+'px'; A.style.height=vv.height+'px';
+    document.documentElement.style.setProperty('--vt', vv.offsetTop+'px');
+    $('bar').classList.toggle('kb', window.innerHeight - vv.height > 120);
+    if(window.scrollY) window.scrollTo(0,0);
+  };
+  vv.addEventListener('resize',fix); vv.addEventListener('scroll',fix); window.addEventListener('scroll',fix);
+  q.addEventListener('focus',()=>{ fix(); setTimeout(fix,50); setTimeout(fix,300); });
+  q.addEventListener('blur',()=>setTimeout(fix,300));
+  fix();
 }
 load(); render(); setHH();
 if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
