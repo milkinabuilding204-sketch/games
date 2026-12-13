@@ -41,8 +41,9 @@ main{padding:0 28px calc(var(--bh,120px) + 20px) 0}
 #rail{position:fixed;right:0;top:var(--hh,60px);bottom:calc(var(--bh,120px) + 10px);width:26px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;font-size:10px;font-weight:600;color:var(--acc);z-index:6;touch-action:none;user-select:none;-webkit-user-select:none}
 #rail span{padding:0 4px}
 #bubble{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(40,42,48,.95);color:var(--acc);font-size:44px;font-weight:700;width:84px;height:84px;border-radius:20px;display:none;align-items:center;justify-content:center;z-index:9}
-.fab{position:fixed;right:36px;z-index:7;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-#toTop{bottom:calc(var(--bh,120px) + 66px)} #toEnd{bottom:calc(var(--bh,120px) + 12px)}
+.fabs{position:absolute;right:36px;bottom:calc(100% + 12px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.fab{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:20}
 #sheet .box{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
 #sheet h3{margin:0 0 4px;font-size:18px;word-break:break-word}
@@ -95,16 +96,17 @@ main{padding:0 28px calc(var(--bh,120px) + 20px) 0}
 <body>
 <header id="hdr">
   <div class="row2" id="modes">
-    <button class="chip on" data-s="az">А-Я</button>
-    <button class="chip" data-s="za">Я-А</button>
-    <button class="chip" data-s="old">Старые сверху</button>
+    <button class="chip on" data-s="old">Старые сверху</button>
     <button class="chip" data-s="new">Новые сверху</button>
+    <button class="chip" data-s="az">А-Я</button>
+    <button class="chip" data-s="za">Я-А</button>
     <button class="chip" data-v="dups">Дубли</button>
     <button class="chip" data-v="tools">Экспорт / импорт</button>
   </div>
 </header>
 <main id="list"></main>
 <div id="bar">
+  <div class="fabs"><button class="fab" id="toTop">↑</button><button class="fab" id="toEnd">↓</button></div>
   <div id="status"></div>
   <div class="row1">
     <input id="q" type="search" placeholder="Найти или добавить игру…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
@@ -114,8 +116,6 @@ main{padding:0 28px calc(var(--bh,120px) + 20px) 0}
 </div>
 <div id="rail"></div>
 <div id="bubble"></div>
-<button class="fab" id="toTop">↑</button>
-<button class="fab" id="toEnd">↓</button>
 <div id="sheet"><div class="box" id="sbox"></div></div>
 <div id="card"></div>
 <div id="shade"></div>
@@ -145,7 +145,7 @@ function letter(t){
   if(/[0-9]/.test(c)) return '#';
   return '#';
 }
-let sort='az', view='list';
+let sort='old', view='list';
 const $ = id => document.getElementById(id);
 const q=$('q'), list=$('list'), status=$('status');
 
