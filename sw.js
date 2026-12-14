@@ -1,4 +1,4 @@
-const C = 'games-v11';
+const C = 'games-v12';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './icon.png'])).then(() => self.skipWaiting()));
 });
