@@ -104,8 +104,8 @@ main.lv::after{content:'new gems soon';display:flex;align-items:center;justify-c
 <div id="app">
 <header id="hdr">
   <div class="row2" id="modes">
-    <button class="chip on" data-s="old">Старые сверху</button>
-    <button class="chip" data-s="new">Новые сверху</button>
+    <button class="chip on" data-s="new">Новые сверху</button>
+    <button class="chip" data-s="old">Старые сверху</button>
     <button class="chip" data-s="az">А-Я</button>
     <button class="chip" data-s="za">Я-А</button>
     <button class="chip" data-v="dups">Дубли</button>
@@ -155,7 +155,7 @@ function letter(t){
   if(/[0-9]/.test(c)) return '#';
   return '#';
 }
-let sort='old', view='list';
+let sort='new', view='list';
 const $ = id => document.getElementById(id);
 const q=$('q'), list=$('list'), status=$('status');
 
