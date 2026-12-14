@@ -186,7 +186,7 @@ function render(){
   list.classList.toggle('lv', view==='list');
   if(view==='dups') return renderDups();
   if(view==='tools') return renderTools();
-  const full = sorted(db.items); const pos = new Map(full.map((g,i)=>[g.id,i+1]));
+  const full = sorted(db.items); const pos = new Map(full.map((g,i)=>[g.id, sort==='new' ? full.length-i : i+1]));
   let arr = full;
   const addBtn = `<button id="addBtn">+ Добавить «${esc(raw.length>30?raw.slice(0,30)+'…':raw)}»</button>`;
   if(nq){
