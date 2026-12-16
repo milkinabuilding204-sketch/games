@@ -237,7 +237,7 @@ $('rail').addEventListener('mousedown',railPick);
 
 function capWords(t){ return t.replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toLocaleUpperCase('ru')); }
 function add(t){
-  t=capWords(t.trim().replace(/\s+/g,' ')); if(!t) return;
+  t=t.trim().replace(/\s+/g,' '); if(!t) return;
   const dup=db.items.find(g=>norm(g.t)===norm(t));
   if(dup){ toast('Уже есть: '+dup.t); return; }
   const g={id:db.next++, t, d:Date.now()};
@@ -287,7 +287,7 @@ function renderTools(){
   $('imGo').onclick=()=>{
     const lines=$('imTa').value.split('\n').map(s=>s.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);
     const have=new Set(db.items.map(g=>norm(g.t))); let n=0;
-    for(const t0 of lines){ const t=capWords(t0.replace(/\s+/g,' ')); const k=norm(t); if(!k||have.has(k)) continue; have.add(k); db.items.push({id:db.next++,t,d:Date.now()}); n++; }
+    for(const t0 of lines){ const t=t0.replace(/\s+/g,' ').trim(); const k=norm(t); if(!k||have.has(k)) continue; have.add(k); db.items.push({id:db.next++,t,d:Date.now()}); n++; }
     save(); toast(`Добавлено: ${n}, пропущено: ${lines.length-n}`); renderTools();
   };
 }
